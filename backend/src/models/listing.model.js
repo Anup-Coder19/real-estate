@@ -83,4 +83,5 @@ ListingSchema.index({ status: 1, availability: 1, category: 1, listingType: 1, p
 ListingSchema.index({ 'location.district': 1, 'location.municipality': 1 });
 ListingSchema.index({ 'location.coordinates': '2dsphere' });
 
-export default mongoose.model('Listing', ListingSchema);
+const Listing = mongoose.model.listing || mongoose.model('listing', ListingSchema);
+export default Listing;

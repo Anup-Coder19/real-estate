@@ -6,7 +6,7 @@ export const CONTACT_STATUS = [ 'new', 'contacted', 'closed'];
 
 const contactRequestSchema = new schema(
     {
-        listing: { type: schema.Types.ObjectId, ref: 'Listing', required: true },
+    listing: { type: schema.Types.ObjectId, ref: 'Listing', required: true },
     from: { type: schema.Types.ObjectId, ref: 'User', required: true },
     to: { type: schema.Types.ObjectId, ref: 'User', required: true },
     type: { type: String, enum: ['inquiry', 'call_back'], default: 'inquiry' },
@@ -18,4 +18,5 @@ const contactRequestSchema = new schema(
     },
     { timestamps: true }
 );
-export default mongoose.model('ContactRequest', contactRequestSchema);
+const ContactRequest = mongoose.model.contactRequest || mongoose.model('contactRequest', contactRequestSchema);
+export default ContactRequest;

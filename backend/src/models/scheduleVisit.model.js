@@ -37,7 +37,7 @@ const scheduleVisitSchema = new Schema(
             required: true,
 
         },
-        preferredTIme: {
+        preferredTime: {
             type: String,
             trim: true,
         },
@@ -60,5 +60,5 @@ const scheduleVisitSchema = new Schema(
 );
 
 // Export Schedule Visit Model
-const ScheduleVisit = mongoose.model("ScheduleVisit", scheduleVisitSchema);
+const ScheduleVisit = mongoose.model.ScheduleVisit || mongoose.model("scheduleVisit", scheduleVisitSchema);
 export default ScheduleVisit;

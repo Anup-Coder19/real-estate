@@ -31,6 +31,6 @@ favoriteSchema.index(
         unique: true,
     }
 );
-const Favorite = mongoose.model("Favorite", favoriteSchema);
+const Favorite = mongoose.model("favorite", favoriteSchema);
 export default Favorite;
 

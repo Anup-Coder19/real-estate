@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { mongo } from "mongoose";
 
 const { Schema } = mongoose;
 
@@ -39,6 +39,6 @@ messageSchema.index({
   createdAt: 1,
 });
 
-const Message = mongoose.model("message", messageSchema);
+const Message = mongoose.model.message || mongoose.model("message", messageSchema);
 
 export default Message;
