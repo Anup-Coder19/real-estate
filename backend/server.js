@@ -1,7 +1,7 @@
-import 'dotenv/config';
 import app from './src/app.js';
+import { envConfig } from './src/config/env.config.js';
 
-const port = 4000;
+const port = envConfig.PORT;
 
 app.get('/', (req, res)=>{
     res.send('App is working..');
