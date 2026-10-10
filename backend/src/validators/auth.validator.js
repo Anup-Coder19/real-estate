@@ -1,7 +1,7 @@
 import {body} from 'express-validator';
 
 //Validation for register
-export const registerVallidator = [
+export const registerValidator = [
     body('name')
     .trim()
     .isLength({min: 3})

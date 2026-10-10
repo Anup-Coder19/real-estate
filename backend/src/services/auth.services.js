@@ -92,3 +92,90 @@ export const VerifyOtp = async (userId)=>{
 
     return true;
 }
+
+//Verify the Email using OTP
+export const verifyEmailService = async (userId, otp) => {
+  if (!userId || !otp) {
+    throw new Error("Missing Details");
+  }
+
+  const user = await UserModel.findById(userId);
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  if (user.verifyOtp === "" || user.verifyOtp !== otp) {
+    throw new Error("Invalid OTP");
+  }
+
+  if (user.verifyOtpExpiredAt < Date.now()) {
+    throw new Error("OTP is already Expired");
+  }
+
+  user.isAccountVerified = true;
+  user.verifyOtp = "";
+  user.verifyOtpExpiredAt = 0;
+
+  await user.save();
+
+  return { success: true, message: "Email verified successfully" };
+};
+
+//Send Password reset OTP
+export const sendResetOtp = async (email) => {
+  if (!email) {
+    throw new Error("Email is required");
+  }
+
+  const user = await UserModel.findOne({ email });
+  if (!user) {
+    throw new Error("User Not Found");
+  }
+
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+
+  user.resetOtp = otp;
+  user.resetOtpExpiredAt = Date.now() + 15 * 60 * 1000; // 15 minutes
+  await user.save();
+
+  const mailOption = {
+    from: envConfig.SMTP_EMAIL,
+    to: user.email,
+    subject: 'Password Reset OTP',
+    text: `Your OTP for resetting your password is ${otp}. Use this OTP to proceed wiith resetting your password `,
+  };
+
+  await transporter.sendMail(mailOption);
+
+  return { success: true, message: "OTP sent to your email" };
+};
+
+//Reset user Password
+export const resetPasswordService = async (email, otp, newPassword) => {
+  if (!email || !otp || !newPassword) {
+    throw new Error("Email, OTP, and newPassword are required");
+  }
+
+  const user = await UserModel.findOne({ email });
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  if (user.resetOtp === "" || user.resetOtp !== otp) {
+    throw new Error("Invalid OTP");
+  }
+
+  if (user.resetOtpExpiredAt < Date.now()) {
+    throw new Error("OTP is already Expired");
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+  user.password = hashedPassword;
+  user.resetOtp = "";
+  user.resetOtpExpiredAt = 0;
+
+  await user.save();
+
+  return { success: true, message: "Password has been reset successfully" };
+};

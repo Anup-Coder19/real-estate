@@ -85,3 +85,49 @@ export const sendVerifyOtp = async (req, res) => {
     res.status(400).json({ success: false, message: error.message });
   }
 };
+
+//Verify the Email using OTP
+export const verifyEmail = async (req, res) => {
+  const { otp } = req.body;
+  const userId = req.user.id;
+
+  try {
+    const result = await authService.verifyEmailService(userId, otp);
+    return res.json(result);
+  } catch (error) {
+    return res.json({ success: false, message: error.message });
+  }
+};
+
+//To check whether any user is loggedin or not
+export const isAuthenticated = async (req, res)=>{
+    try {
+      return res.json({success: true, message: "User is already loggined "});
+    } catch (error) {
+         return res.json({success: false, message: error.message});
+    }
+};
+
+//Send Password reset OTP
+export const resetOtp = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    const result = await authService.sendResetOtp(email);
+    return res.json(result);
+  } catch (error) {
+    return res.json({ success: false, message: error.message });
+  }
+};
+
+//Reset user Password
+export const resetPassword = async (req, res) => {
+  const { email, otp, newPassword } = req.body;
+
+  try {
+    const result = await authService.resetPasswordService(email, otp, newPassword);
+    return res.json(result);
+  } catch (error) {
+    return res.json({ success: false, message: error.message });
+  }
+};
