@@ -14,6 +14,7 @@ export const getUserData = async (req, res)=>{
         res.json({success: true, 
             userData:{
                 name: user.name,
+                role: user.role,
                 isAccountVerified: user.isAccountVerified
             }
         });
