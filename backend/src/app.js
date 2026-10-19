@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import authRouter from './routes/auth.route.js';
 import userRouter from './routes/user.route.js';
 import { envConfig } from './config/env.config.js';
+import { apiLimiter } from './middlewares/rateLimiter.middleware.js';
 import {notFound, errorHandler} from './middlewares/errorHandler.middleware.js'
 
 
@@ -20,6 +21,7 @@ app.use(cookieParser());
 //Api endpoints
 app.use('/api/auth', authRouter);
 app.use('/api/user', userRouter);
+app.use('/api/v1', apiLimiter);
 
 app.use(notFound);
 app.use(errorHandler);

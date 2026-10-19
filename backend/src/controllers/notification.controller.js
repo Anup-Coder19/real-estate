@@ -1,5 +1,5 @@
 import Notification from'../models/notification.model.js';
-import ApiError from '../utils/ApiError.util.js';
+import ApiError from '../utils/apiError.util.js';
 import asyncHandler from '../utils/asyncHandler.util.js';
 import {sendSuccess} from '../utils/apiResponse.util.js';
 import {getpagination, buildMeta} from '../utils/pagination.util.js';
