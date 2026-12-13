@@ -42,7 +42,7 @@ const countByStatus = async(match) => {
 export const getDashboard = asyncHandler(async(req,res) => {
     const user = req.user;
 
-    const unreadNotificationsn = await Notification.countDocuments({
+    const unreadNotifications = await Notification.countDocuments({
         user:user._id,
         isRead: false,
 

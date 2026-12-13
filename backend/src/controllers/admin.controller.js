@@ -18,7 +18,7 @@ export const getListings = asyncHandler(async(req, res) =>{
     });
 });
 
-export const approveListings = asyncHandlder(async(req, res) =>{
+export const approveListings = asyncHandler(async(req, res) =>{
     const listing = await listingService.approveListing(
         req.params.id,
         req.User
