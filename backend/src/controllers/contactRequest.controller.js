@@ -7,7 +7,7 @@ import {notifyUser} from '../services/notification.service.js';
 
 export const createContactRequest = asyncHandler(async (req, res) => {
     const {ListingId, ...rest} = req.body;
-    const Listing = await Listing.findone({_id:ListingId,status:'verified'});
+    const Listing = await Listing.findOne({_id:ListingId,status:'verified'});
     if(!Listing) throw new ApiError(404,'Listing not found');
     if(Listing.owner.equals(req.user._id)) throw new ApiError(400,'You cannot contact yourself.');
 
@@ -15,7 +15,7 @@ export const createContactRequest = asyncHandler(async (req, res) => {
     await notifyUser(Listing.owner,{
         type: 'contact_request',
         title: 'New Contact Request',
-        message:'${rest.name} wants to reach you about "${Listing.title}"',
+        message:`${rest.name} wants to reach you about "${Listing.title}"`,
         ListingId: Listing._id,
     });
     sendCreated(res,{message:'contact request sent',data:{request}});
