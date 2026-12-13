@@ -3,9 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
-import authRouter from './routes/auth.route.js';
-import userRouter from './routes/user.route.js';
 import { envConfig } from './config/env.config.js';
+import routes from './routes/index.routes.js';
 import { apiLimiter } from './middlewares/rateLimiter.middleware.js';
 import {notFound, errorHandler} from './middlewares/errorHandler.middleware.js'
 
@@ -19,9 +18,7 @@ if (!envConfig.isTest) app.use(morgan(envConfig.isProd ? 'combined' : 'dev'));
 app.use(cookieParser());
 
 //Api endpoints
-app.use('/api/auth', authRouter);
-app.use('/api/user', userRouter);
-app.use('/api/v1', apiLimiter);
+app.use('/api/v1', apiLimiter, routes);
 
 app.use(notFound);
 app.use(errorHandler);
