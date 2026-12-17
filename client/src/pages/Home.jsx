@@ -52,7 +52,7 @@ function HeroSearch() {
           onChange={set('maxPrice')}
           hint={form.maxPrice ? `= ${formatPriceShort(Number(form.maxPrice))}` : 'Type a number, see it in lakh or crore'}
         />
-        <Button type="submit" size="lg" variant="accent" className="lg:mt-[26px]">Search</Button>
+        <Button type="submit" size="lg" variant="accent" className="lg:mt-6.5">Search</Button>
       </div>
     </form>
   );
