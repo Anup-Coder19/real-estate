@@ -1,0 +1,61 @@
+import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
+import * as authApi from '../api/auth.api.js';
+import { TOKEN_KEY, getToken } from '../api/axios.js';
+import { LISTER_ROLES } from '../utils/constants.js';
+
+export const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  // If a token exists we must ask the server who it belongs to before rendering protected pages.
+  const [loading, setLoading] = useState(() => Boolean(getToken()));
+
+  useEffect(() => {
+    if (!getToken()) return;
+    authApi
+      .me()
+      .then((res) => setUser(res.data.user))
+      .catch(() => window.localStorage.removeItem(TOKEN_KEY))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    const onExpired = () => {
+      window.localStorage.removeItem(TOKEN_KEY);
+      setUser(null);
+      toast.error('Your session expired. Please log in again.');
+    };
+    window.addEventListener('auth:expired', onExpired);
+    return () => window.removeEventListener('auth:expired', onExpired);
+  }, []);
+
+  const finishAuth = (res) => {
+    window.localStorage.setItem(TOKEN_KEY, res.data.token);
+    setUser(res.data.user);
+    return res.data.user;
+  };
+
+  const login = useCallback(async (credentials) => finishAuth(await authApi.login(credentials)), []);
+  const register = useCallback(async (details) => finishAuth(await authApi.register(details)), []);
+  const logout = useCallback(() => {
+    window.localStorage.removeItem(TOKEN_KEY);
+    setUser(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      login,
+      register,
+      logout,
+      setUser,
+      isAdmin: user?.role === 'admin',
+      canList: LISTER_ROLES.includes(user?.role),
+    }),
+    [user, loading, login, register, logout]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
