@@ -14,7 +14,7 @@ export default function ListingCard({ listing, showFavorite = true }) {
       to={`/listings/${listing._id}`}
       className="group block overflow-hidden rounded-lg border border-line bg-white transition-colors hover:border-brand"
     >
-      <div className="relative aspect-[4/3] bg-brand-soft">
+      <div className="relative aspect-4/3 bg-brand-soft">
         {image ? (
           <img src={image} alt="" loading="lazy" className="size-full object-cover" />
         ) : (
