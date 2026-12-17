@@ -40,7 +40,7 @@ export default function StepPhotos({ listingId, images, setImages }) {
       <p className="text-muted">Add at least one clear photo. JPG, PNG or WEBP, up to 5 MB each. The first photo is the cover.</p>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
         {images.map((img, i) => (
-          <div key={img.publicId} className="group relative aspect-[4/3] overflow-hidden rounded-md border border-line">
+          <div key={img.publicId} className="group relative aspect-4/3 overflow-hidden rounded-md border border-line">
             <img src={img.url} alt={`Uploaded photo ${i + 1}`} className="size-full object-cover" />
             {i === 0 && <span className="absolute left-1 top-1 rounded bg-ink/85 px-1.5 py-0.5 text-xs font-semibold text-white">Cover</span>}
             <button
@@ -58,7 +58,7 @@ export default function StepPhotos({ listingId, images, setImages }) {
             type="button"
             onClick={() => input.current?.click()}
             disabled={busy}
-            className="grid aspect-[4/3] place-items-center rounded-md border-2 border-dashed border-line text-muted transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
+            className="grid aspect-4/3 place-items-center rounded-md border-2 border-dashed border-line text-muted transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
           >
             <span className="flex flex-col items-center gap-1 text-sm font-semibold">
               <ImagePlus className="size-6" aria-hidden /> {busy ? 'Uploading...' : 'Add photos'}
