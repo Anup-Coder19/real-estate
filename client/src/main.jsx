@@ -14,7 +14,6 @@ createRoot(document.getElementById('root')).render(
         <FavoritesProvider>
           <App />
           <Toaster position="top-center" toastOptions={{ duration: 3500 }} />
-          console.log("Hello");
         </FavoritesProvider>
       </AuthProvider>
     </BrowserRouter>
