@@ -31,7 +31,7 @@ export default function ContactPanel({ listing }) {
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState('');
   const [visit, setVisit] = useState({ preferredDate: '', preferredTime: '', note: '' });
-  const [call, setCall] = useState({ name: user?.name || '', phone: user?.phone || '', message: '' });
+  const [call, setCall] = useState({ name: user?.name || '', phone: user?.phone || '', email: user?.email || '', message: '' });
   const [report, setReport] = useState(null); // null = closed
 
   const owner = listing.owner;

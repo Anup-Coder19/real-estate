@@ -23,7 +23,7 @@ function Thread({ id }) {
     const t = setInterval(reload, 15000);
     return () => clearInterval(t);
   }, [reload]);
-  useEffect(() => bottom.current?.scrollIntoView({ block: 'end' }), [data]);
+  useEffect(() =>{ bottom.current?.scrollIntoView({ block: 'end' }); }, [data]);
 
   const send = async (e) => {
     e.preventDefault();
@@ -51,7 +51,7 @@ function Thread({ id }) {
           return (
             <div key={m._id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[80%] rounded-lg px-3 py-2 ${mine ? 'bg-brand text-white' : 'bg-paper'}`}>
-                <p className="whitespace-pre-wrap break-words">{m.text}</p>
+                <p className="whitespace-pre-wrap wrap-break-word">{m.content}</p>
                 <p className={`mt-0.5 text-xs ${mine ? 'text-white/70' : 'text-muted'}`}>{timeAgo(m.createdAt)}</p>
               </div>
             </div>
