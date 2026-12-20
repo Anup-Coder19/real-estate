@@ -1,9 +1,9 @@
 import Favorite from'../models/favorite.model.js';
 import listing from '../models/listing.model.js';
-import ApiError from '../utils/ApiError.util.js';
+import ApiError from '../utils/apiError.util.js';
 import asyncHandler from '../utils/asyncHandler.util.js';
 import {sendSuccess,sendCreated} from '../utils/apiResponse.util.js';
-import {getpagination, buildMeta} from '../utils/pagination.util.js';
+import {getPagination, buildMeta} from '../utils/pagination.util.js';
 
 export const addFavorite = asyncHandler(async (req, res) => {
     const listing = await listing.exists({_id:req.params.listingId,status:'verified'});
@@ -23,7 +23,7 @@ export const removeFavorite = asyncHandler(async (req, res) => {
 });
 
 export const getFavorites = asyncHandler(async (req, res) => {
-    const {page,limit,skip} = getpagination(req.query);
+    const {page,limit,skip} = getPagination(req.query);
     const [favorites,total] = await Promise.all([
         Favorite.find({user:req.user._id})
         .sort({createdAt:-1})

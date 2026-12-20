@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-
+import { toSqFt } from '../utils/areaUnit.util.js';
 
 const { Schema } = mongoose;
 
@@ -10,6 +10,7 @@ export const AVAILABILITY = ['available', 'sold', 'rented'];
 export const FURNISHING = ['unfurnished', 'semi-furnished', 'furnished'];
 export const LAND_TYPES = ['residential', 'commercial', 'agricultural'];
 export const FACING = ['north', 'south', 'east', 'west', 'north-east', 'north-west', 'south-west', 'south-east'];
+export { AREA_UNITS } from '../utils/areaUnit.util.js';
 
 // Reused by the type files: flat/house/plot require an area, room does not
 export const areaFields = (required = false)=>({
@@ -32,10 +33,10 @@ const imageSchema = new Schema(
  */
 
 const ListingSchema = new Schema({
-    owner: {type: Schema.Types.ObjectId, ref: 'user', required: true, index: true},
+    owner: {type: Schema.Types.ObjectId, ref: 'User', required: true, index: true},
     title: {type: String, required: true, trim: true, minlength: 10, maxlength: 120},
     description: {type: String, required: true, trim: true, maxlength: 5000},
-    listingTypes: {type: String, enum: LISTING_TYPES, required: true},
+    listingType: {type: String, enum: LISTING_TYPES, required: true},
     price: {type: Number, required: true, min:0}, //NPR
     priceNegotiable: {type: Boolean, default: false},
     rentPeriod: {type: String, enum: ['month', 'year'], default: undefined},
@@ -83,5 +84,5 @@ ListingSchema.index({ status: 1, availability: 1, category: 1, listingType: 1, p
 ListingSchema.index({ 'location.district': 1, 'location.municipality': 1 });
 ListingSchema.index({ 'location.coordinates': '2dsphere' });
 
-const Listing = mongoose.model.listing || mongoose.model('listing', ListingSchema);
+const Listing = mongoose.models.Listing || mongoose.model('Listing', ListingSchema);
 export default Listing;

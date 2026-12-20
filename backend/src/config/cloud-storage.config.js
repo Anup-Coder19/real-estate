@@ -1,7 +1,7 @@
 import { v2 as cloudinary } from 'cloudinary';
-import { env } from './env.config.js';
+import { envConfig } from './env.config.js';
 
-const { cloudName, apiKey, apiSecret } = env.CLOUDINARY;
+const { cloudName, apiKey, apiSecret } = envConfig.CLOUDINARY;
 
 export const isCloudinaryConfigured = Boolean(
     cloudName && apiKey && apiSecret

@@ -1,6 +1,6 @@
 import { BedDouble, Building2, Home, Trees } from 'lucide-react';
 
-export const APP_NAME = 'GharKhoj'; // rename the product here
+export const APP_NAME = 'Basobas Nepal';
 
 export const CATEGORIES = [
   { value: 'room', label: 'Room', icon: BedDouble, hint: 'Rent by the month, single or shared' },

@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { envConfig } from './env.config';
+import { envConfig } from './env.config.js';
 
 const transporter = nodemailer.createTransport({
     host:"smtp.gmail.com",

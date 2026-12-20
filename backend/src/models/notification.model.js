@@ -55,3 +55,5 @@ notificationSchema.index(
         createdAt: -1,
     }
 );
+
+export default mongoose.model('Notification', notificationSchema);

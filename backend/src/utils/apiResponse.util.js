@@ -4,7 +4,7 @@ export const sendSuccess = (res, {statusCode = 200, message = 'Success', data, m
     {
         body.meta = meta;
     }
-    return res.staus(statusCode).json(body);
+    return res.status(statusCode).json(body);
 };
 
 export const sendCreated = (res, optional = {})=>{
