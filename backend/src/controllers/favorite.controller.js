@@ -29,7 +29,7 @@ export const getFavorites = asyncHandler(async (req, res) => {
         .sort({createdAt:-1})
         .skip(skip)
         .limit(limit)
-        .populate({path:'listing',select:'-verfiedBy -rejectionReason'}),
+        .populate({path:'listing',select:'-verifiedBy -rejectionReason'}),
         Favorite.countDocuments({user:req.user._id}),
     ]);
     // A listing may have been removed/unpublished since it was saved 

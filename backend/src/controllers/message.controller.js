@@ -1,14 +1,14 @@
 import Conversation from '../models/conversation.model.js';
 import Message from '../models/message.model.js';
 import Listing from '../models/listing.index.js';
-import ApiError from '../utils/apiError.util.js';`  `
+import ApiError from '../utils/apiError.util.js';
 import asyncHandler from '../utils/asyncHandler.util.js';
 import { sendSuccess, sendCreated } from '../utils/apiResponse.util.js';
 import { getPagination, buildMeta } from '../utils/pagination.util.js';
 import { notifyUser } from '../services/notification.service.js';
 
 const postMessage = async (conversation, sender, text) => {
-  const message = await Message.create({ conversation: conversation._id, sender: sender._id, text });
+  const message = await Message.create({ conversation: conversation._id, sender: sender._id, content:text });
   conversation.lastMessage = text.slice(0, 120);
   conversation.lastMessageAt = new Date();
   await conversation.save();
