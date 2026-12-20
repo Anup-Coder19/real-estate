@@ -1,12 +1,12 @@
 import Favorite from'../models/favorite.model.js';
-import listing from '../models/listing.model.js';
+import Listing from '../models/listing.model.js';
 import ApiError from '../utils/apiError.util.js';
 import asyncHandler from '../utils/asyncHandler.util.js';
 import {sendSuccess,sendCreated} from '../utils/apiResponse.util.js';
 import {getPagination, buildMeta} from '../utils/pagination.util.js';
 
 export const addFavorite = asyncHandler(async (req, res) => {
-    const listing = await listing.exists({_id:req.params.listingId,status:'verified'});
+    const listing = await Listing.exists({_id:req.params.listingId,status:'verified'});
     if(!listing) throw new ApiError(404,'Listing not found.');
     // upsert makes this idempotent -saving twice is not an error
     await Favorite.updateOne(
