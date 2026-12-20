@@ -2,82 +2,38 @@ import * as authService from '../services/auth.services.js';
 import { validationResult } from 'express-validator';
 import jwt from 'jsonwebtoken';
 import { envConfig } from '../config/env.config.js';
+import asyncHandler from '../utils/asyncHandler.util.js';
+import ApiError from '../utils/apiError.util.js';
+import { sendSuccess, sendCreated } from '../utils/apiResponse.util.js';
 
+const signToken = (u) => jwt.sign({ id: u._id, role: u.role }, envConfig.JWT_SECRET, { expiresIn: '7d' });
+const publicUser = (u) => ({ id: u._id, _id: u._id, name: u.name, email: u.email, phone: u.phone, role: u.role, isAccountVerified: u.isAccountVerified });
+const checkValidation = (req) => {
+  const e = validationResult(req);
+  if (!e.isEmpty()) throw new ApiError(400, 'Validation failed', e.array().map((x) => ({ field: x.path, message: x.msg })));
+};
 
-//Register
-export const register = async (req, res)=>{
-    const errors = validationResult(req); //returns array of error
-    if(!errors.isEmpty())
-    {
-        return res.status(400).json({succcess: false, message: errors.array()});
-    }
-    try {
-        const user = await authService.registerUser(req.body);
+export const register = asyncHandler(async (req, res) => {
+  checkValidation(req);
+  const user = await authService.registerUser(req.body);
+  sendCreated(res, { message: 'Account created', data: { token: signToken(user), user: publicUser(user) } });
+});
 
-        const authToken = jwt.sign({id: user._id}, envConfig.JWT_SECRET, {expiresIn: '7D'});
+export const login = asyncHandler(async (req, res) => {
+  checkValidation(req);
+  const user = await authService.loginUser(req.body);
+  sendSuccess(res, { message: 'Logged in', data: { token: signToken(user), user: publicUser(user) } });
+});
 
-        res.cookie('authToken', authToken, {
-            httpOnly: true,
-            secure: false,
-            sameSite: strict,
-            maxAge: 7*24*60*60*1000
-        });
+export const me = (req, res) => sendSuccess(res, { data: { user: publicUser(req.user) } });
 
-        res.status(201).json({succcess: true, message: 'User registered successfully'});
-
-    } catch (error) {
-        res.status(500).json({succcess: false, message: error.message});
-    }
-}
-
-// Controller for Login
-export const login = async (req, res)=>{
-    const errors = validationResult(req);
-    if(!errors.isEmpty())
-    {
-        return res.status(400).json({succcess: false, message: errors.array()});
-    }
-    try {
-        const user = await authService.loginUser(req.body);
-
-        const authToken = jwt.sign({id:user._id}, envConfig.JWT_SECRET, {expiresIn: '7D'});
-
-        res.cookie('authToken', authToken, {
-            httpOnly: true,
-            secure: false,
-            sameSite: strict,
-            maxAge: 7*24*60*60*1000
-        });
-
-        res.status(200).json({succcess: true, message: 'User loggedin successfully'});
-    } catch (error) {
-        const status = error.message === 'User not found' ? 404 : 400;
-        res.status(status).json({ success: false, message: error.message });
-    }
-}
-
-//Controller for Logout
-export const logout = (req, res)=>{
-    try {
-        res.clearCookie('authToken', {
-            httpOnly: true,
-            secure: false,
-            sameSite: strict
-        })
-    } catch (error) {
-        return res.json({success: false, message: error.message});
-    }
-
-    res.json({success: true, message:'Logged out Successfully'});
-}
 
 //Controller to send Verification OTP to user's email
 export const sendVerifyOtp = async (req, res) => {
-    const errors = validationResult(req);
-    if(!errors.isEmpty())
-    {
-        return res.status(400).json({succcess: false, message: errors.array()});
-    }
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ succcess: false, message: errors.array() });
+  }
   try {
     await authService.VerifyOtp(req.user.id);
     res.json({ success: true, message: "Verification OTP sent on Email" });
@@ -100,12 +56,12 @@ export const verifyEmail = async (req, res) => {
 };
 
 //To check whether any user is loggedin or not
-export const isAuthenticated = async (req, res)=>{
-    try {
-      return res.json({success: true, message: "User is already loggined "});
-    } catch (error) {
-         return res.json({success: false, message: error.message});
-    }
+export const isAuthenticated = async (req, res) => {
+  try {
+    return res.json({ success: true, message: "User is already loggined " });
+  } catch (error) {
+    return res.json({ success: false, message: error.message });
+  }
 };
 
 //Send Password reset OTP

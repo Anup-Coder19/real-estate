@@ -70,7 +70,7 @@ export const getDashboard = asyncHandler(async(req,res) => {
             ScheduleVisit.countDocuments({
                 seeker: user._id,
                 status: { $in: ['pending', 'confirmed']},
-                preferredDate: { $gate: new Date() },
+                preferredDate: { $gte: new Date() },
             }),
             ContactRequest.countDocuments({ from: user._id}),
 

@@ -2,10 +2,10 @@ import Notification from'../models/notification.model.js';
 import ApiError from '../utils/apiError.util.js';
 import asyncHandler from '../utils/asyncHandler.util.js';
 import {sendSuccess} from '../utils/apiResponse.util.js';
-import {getpagination, buildMeta} from '../utils/pagination.util.js';
+import {getPagination, buildMeta} from '../utils/pagination.util.js';
 
 export const getNotifications = asyncHandler(async (req, res) => {
-    const {page,limit,skip} = getpagination(req.query);
+    const {page,limit,skip} = getPagination(req.query);
     const filter = {user:req.user._id};
     const [notifications,total, unreadCount] = await Promise.all([
         Notification.find(filter).sort({createdAt:-1}).skip(skip).limit(limit),

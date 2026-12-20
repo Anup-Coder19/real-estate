@@ -1,15 +1,15 @@
 import rateLimit from 'express-rate-limit';
-import { envConfig } from '../config/env.config';
+import { envConfig } from '../config/env.config.js';
 
 const base = {
-    standardHeader: true,
-    legacyHeader: false,
+    standardHeaders: true,
+    legacyHeaders: false,
     skip: ()=> envConfig.isTest,
 };
 
 export const apiLimiter = rateLimit({
     ...base,
-    windowMs: 15*60*100,
+    windowMs: 15*60*1000,
     max: 300,
     message: {success: false, message: 'Too many requests, please try again later.'},
 });

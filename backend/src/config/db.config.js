@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { envConfig } from './env.config';
+import { envConfig } from './env.config.js';
 
 const connectDB = async()=>{
     mongoose.connection.on('connected', ()=>{

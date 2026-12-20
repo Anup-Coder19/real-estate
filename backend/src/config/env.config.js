@@ -1,5 +1,6 @@
 import 'dotenv/config';
 
+const isTest = process.env.NODE_ENV === 'test';
 const required = (key, fallback) => {
   const value = process.env[key] ?? fallback;
   if (value === undefined || value === '') {

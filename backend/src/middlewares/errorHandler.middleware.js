@@ -39,7 +39,7 @@ export const errorHandler = (err, _req, res, _next) => {
 
   res.status(statusCode).json({
     success: false,
-    message: statusCode >= 500 && env.isProd ? 'Internal server error' : message,
+    message: statusCode >= 500 && envConfig.isProd ? 'Internal server error' : message,
     ...(errors && { errors }),
     ...(!envConfig.isProd && statusCode >= 500 && { stack: err.stack }),
   });
