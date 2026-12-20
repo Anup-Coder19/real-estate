@@ -1,6 +1,6 @@
 import User, { ROLES } from '../models/user.model.js';
 import Report from '../models/report.model.js';
-import * as listingService from '../models/report.model.js';
+import * as listingService from '../services/listing.service.js';
 import  ApiError from '../utils/apiError.util.js';
 import asyncHandler from '../utils/asyncHandler.util.js';
 import { sendSuccess } from '../utils/apiResponse.util.js';
@@ -10,7 +10,7 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /* Listing Moderation */
 export const getListings = asyncHandler(async(req, res) =>{
     const {listings,meta} =
-    await listingService.getListingsForMordertion(req.query);
+    await listingService.getListingsForModeration(req.query);
 
     sendSuccess(res, {
         data: { listings },
@@ -21,7 +21,7 @@ export const getListings = asyncHandler(async(req, res) =>{
 export const approveListing = asyncHandler(async(req, res) =>{
     const listing = await listingService.approveListing(
         req.params.id,
-        req.User
+        req.user
     );
     sendSuccess(res, {
         message: 'Listing verified and now public',
@@ -33,7 +33,7 @@ export const rejectListing = asyncHandler(async (req, res) => {
     const listing = await listingService.rejectListing(
         req.params.id,
         req.user,
-        req.body.rason
+        req.body.reason
 
     );
     sendSuccess(res, {
@@ -49,7 +49,7 @@ export const getUsers = asyncHandler(async(req, res) => {
     });
      const filter = {
         ...(req.query.role && { role: req.query.role}),
-        ...(req.query.query && {
+        ...(req.query.q && {
             $or: [
                 {
                     name: new RegExp(escapeRegex(req.query.q), 'i'),
@@ -66,7 +66,7 @@ export const getUsers = asyncHandler(async(req, res) => {
         .sort({ createdAt: -1})
         .skip(skip)
         .limit(limit),
-        User.conuntDocuments(filter),
+        User.countDocuments(filter),
     ]);
     sendSuccess(res, {
         data: { users },
@@ -92,12 +92,12 @@ export const setUserStatus = asyncHandler(async(req, res) => {
 
      sendSuccess(res, {
         message: user.isActive ? 'User Activated' : 'User deactivated',
-        date: { user },
+        data: { user },
 
      });
 });
 export const getReports =  asyncHandler(async ( req,res ) =>{
-    const { page, limit, sikp } = getPagination(req.query, {
+    const { page, limit, skip } = getPagination(req.query, {
         defaultLimit: 20,
 
     });
