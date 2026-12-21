@@ -4,6 +4,7 @@ import * as authApi from '../api/auth.api.js';
 import { TOKEN_KEY, getToken } from '../api/axios.js';
 import { LISTER_ROLES } from '../utils/constants.js';
 
+
 export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -37,7 +38,8 @@ export function AuthProvider({ children }) {
   };
 
   const login = useCallback(async (credentials) => finishAuth(await authApi.login(credentials)), []);
-  const register = useCallback(async (details) => finishAuth(await authApi.register(details)), []);
+   const register = useCallback((details) => authApi.register(details), []);
+  const verifySignup = useCallback(async (body) => finishAuth(await authApi.verifySignup(body)), []); 
   const logout = useCallback(() => {
     window.localStorage.removeItem(TOKEN_KEY);
     setUser(null);
@@ -49,12 +51,13 @@ export function AuthProvider({ children }) {
       loading,
       login,
       register,
+      verifySignup,
       logout,
       setUser,
       isAdmin: user?.role === 'admin',
       canList: LISTER_ROLES.includes(user?.role),
     }),
-    [user, loading, login, register, logout]
+    [user, loading, login, register, verifySignup, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
