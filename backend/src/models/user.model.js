@@ -33,25 +33,9 @@ const userSchema = new Schema({
         enum: Object.values(ROLES),
         default: ROLES.SEEKER
     },
-    verifyOtp: {
-        type: String,
-        default: ''
-    },
-    verifyOtpExpiredAt: {
-        type: Number,
-        default: 0
-    },
     isAccountVerified: {
         type: Boolean,
         default: false
-    },
-    resetOtp: {
-        type: String,
-        default: ''
-    },
-    resetOtpExpiredAt: {
-        type: Number,
-        default: 0
     },
     isActive: {
         type: Boolean,
