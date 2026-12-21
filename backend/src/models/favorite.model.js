@@ -12,7 +12,7 @@ const favoriteSchema = new mongoose.Schema(
         },
         listing: {
             type: Schema.Types.ObjectId,
-            ref: "listing",
+            ref: "Listing",
             required: true, 
             index: true,
         },
