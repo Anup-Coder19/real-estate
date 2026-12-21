@@ -16,7 +16,35 @@ const checkValidation = (req) => {
 export const register = asyncHandler(async (req, res) => {
   checkValidation(req);
   const user = await authService.registerUser(req.body);
-  sendCreated(res, { message: 'Account created', data: { token: signToken(user), user: publicUser(user) } });
+  // no token yet: the account only works after the email code is entered
+  sendCreated(res, {
+    message: 'We sent a 6-digit code to your email. It expires in 5 minutes.',
+    data: { email: user.email, expiresInSeconds: 300 },
+  });
+});
+
+export const verifySignup = asyncHandler(async (req, res) => {
+  checkValidation(req);
+  const user = await authService.verifySignupOtp(req.body);
+  sendSuccess(res, { message: 'Email verified', data: { token: signToken(user), user: publicUser(user) } });
+});
+
+export const resendSignupOtp = asyncHandler(async (req, res) => {
+  checkValidation(req);
+  await authService.resendSignupOtp(req.body);
+  sendSuccess(res, { message: 'If this account is waiting for verification, a new code has been sent.' });
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  checkValidation(req);
+  await authService.forgotPassword(req.body);
+  sendSuccess(res, { message: 'If that email is registered, a reset code has been sent. It expires in 5 minutes.' });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  checkValidation(req);
+  await authService.resetPassword(req.body);
+  sendSuccess(res, { message: 'Password changed. You can log in now.' });
 });
 
 export const login = asyncHandler(async (req, res) => {
@@ -26,64 +54,3 @@ export const login = asyncHandler(async (req, res) => {
 });
 
 export const me = (req, res) => sendSuccess(res, { data: { user: publicUser(req.user) } });
-
-
-//Controller to send Verification OTP to user's email
-export const sendVerifyOtp = async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ succcess: false, message: errors.array() });
-  }
-  try {
-    await authService.VerifyOtp(req.user.id);
-    res.json({ success: true, message: "Verification OTP sent on Email" });
-  } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
-  }
-};
-
-//Verify the Email using OTP
-export const verifyEmail = async (req, res) => {
-  const { otp } = req.body;
-  const userId = req.user.id;
-
-  try {
-    const result = await authService.verifyEmailService(userId, otp);
-    return res.json(result);
-  } catch (error) {
-    return res.json({ success: false, message: error.message });
-  }
-};
-
-//To check whether any user is loggedin or not
-export const isAuthenticated = async (req, res) => {
-  try {
-    return res.json({ success: true, message: "User is already loggined " });
-  } catch (error) {
-    return res.json({ success: false, message: error.message });
-  }
-};
-
-//Send Password reset OTP
-export const resetOtp = async (req, res) => {
-  const { email } = req.body;
-
-  try {
-    const result = await authService.sendResetOtp(email);
-    return res.json(result);
-  } catch (error) {
-    return res.json({ success: false, message: error.message });
-  }
-};
-
-//Reset user Password
-export const resetPassword = async (req, res) => {
-  const { email, otp, newPassword } = req.body;
-
-  try {
-    const result = await authService.resetPasswordService(email, otp, newPassword);
-    return res.json(result);
-  } catch (error) {
-    return res.json({ success: false, message: error.message });
-  }
-};
