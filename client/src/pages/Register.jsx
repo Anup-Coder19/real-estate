@@ -31,8 +31,8 @@ export default function Register() {
       const body = { ...form };
       if (!body.phone) delete body.phone;
       await register(body);
-      toast.success('Account created');
-      navigate('/dashboard', { replace: true });
+           toast.success('We sent a 6-digit code to your email');
+      navigate('/verify-email', { state: { email: form.email.trim().toLowerCase() } }); 
     } catch (err) {
       setErrors(err.errors?.length ? err.errors : [{ field: 'form', message: err.message }]);
     } finally {
