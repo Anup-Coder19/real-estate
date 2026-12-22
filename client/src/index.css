@@ -15,7 +15,9 @@
 --color-brand-soft: #e8e2d5;
 --color-marigold: #d4a63c;     /* Royal Gold: buttons/highlights */
 --color-marigold-soft: #f6ebcb;
---color-gold-text: #8a6a14;    /* dark gold for TEXT on light backgrounds (my addition) */
+--color-gold-text: #8a6a14;  
+--color-danger: #dc2626;
+--color-danger-soft: #fef2f2;  /* dark gold for TEXT on light backgrounds (my addition) */
 }
 
 html { scroll-behavior: smooth; }
