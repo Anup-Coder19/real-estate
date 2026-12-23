@@ -6,12 +6,18 @@ import asyncHandler from '../utils/asyncHandler.util.js';
 import { sendSuccess, sendCreated } from '../utils/apiResponse.util.js';
 import { getPagination, buildMeta } from '../utils/pagination.util.js';
 import { notifyUser } from '../services/notification.service.js';
+import { emitToUser } from '../socket.js';
 
 const postMessage = async (conversation, sender, text) => {
-  const message = await Message.create({ conversation: conversation._id, sender: sender._id, content:text });
+  const message = await Message.create({ conversation: conversation._id, sender: sender._id, content: text });
   conversation.lastMessage = text.slice(0, 120);
   conversation.lastMessageAt = new Date();
   await conversation.save();
+
+  // Tell both people right away (the sender too, for their other tabs)
+  conversation.participants.forEach((userId) => {
+    emitToUser(userId, 'message:new', { conversationId: String(conversation._id) });
+  });
 
   const recipient = conversation.participants.find((p) => !p.equals(sender._id));
   await notifyUser(recipient, {

@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import * as authApi from '../api/auth.api.js';
 import { TOKEN_KEY, getToken } from '../api/axios.js';
 import { LISTER_ROLES } from '../utils/constants.js';
+import { socket } from '../socket.js';
 
 
 export const AuthContext = createContext(null);
@@ -31,6 +32,13 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('auth:expired', onExpired);
   }, []);
 
+    // Keep one socket connection open while someone is logged in
+  useEffect(() => {
+    if (!user?._id) return;
+    socket.connect();
+    return () => socket.disconnect(); // runs on logout
+  }, [user?._id]);
+  
   const finishAuth = (res) => {
     window.localStorage.setItem(TOKEN_KEY, res.data.token);
     setUser(res.data.user);
