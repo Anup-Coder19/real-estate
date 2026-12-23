@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import * as authApi from '../api/auth.api.js';
 import Button from '../components/common/Button.jsx';
-import { Input } from '../components/common/Field.jsx';
+import { Input, PasswordInput, FormError } from '../components/common/Field.jsx';
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -35,12 +35,12 @@ export default function ResetPassword() {
       <h1 className="text-3xl font-bold">Choose a new password</h1>
       <p className="mt-2 text-muted">Enter the 6-digit code from your email. It expires in 5 minutes.</p>
       <form onSubmit={submit} className="mt-6 space-y-4 rounded-lg border border-line bg-white p-6">
-        {error && <p className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{error}</p>}
         <Input label="Email" type="email" required value={form.email} onChange={set('email')} />
         <Input label="Verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={form.otp} disabled={locked}
           onChange={(e) => setForm({ ...form, otp: e.target.value.replace(/\D/g, '') })} />
-        <Input label="New password" type="password" required minLength={8} autoComplete="new-password" value={form.newPassword} onChange={set('newPassword')} />
-        <Input label="Confirm new password" type="password" required autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
+        <PasswordInput label="New password" required minLength={8} autoComplete="new-password" value={form.newPassword} onChange={set('newPassword')} />
+        <PasswordInput label="Confirm new password" required autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
+        <FormError message={error} />
         <Button type="submit" loading={busy} disabled={locked} className="w-full">Change password</Button>
       </form>
       <p className="mt-4 text-center text-muted">

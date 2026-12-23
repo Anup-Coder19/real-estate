@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import * as authApi from '../api/auth.api.js';
 import Button from '../components/common/Button.jsx';
-import { Input } from '../components/common/Field.jsx';
+import { Input, FormError } from '../components/common/Field.jsx';
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
@@ -32,8 +32,8 @@ export default function ForgotPassword() {
       <h1 className="text-3xl font-bold">Forgot your password?</h1>
       <p className="mt-2 text-muted">Enter your email and we will send you a 6-digit code.</p>
       <form onSubmit={submit} className="mt-6 space-y-4 rounded-lg border border-line bg-white p-6">
-        {error && <p className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">{error}</p>}
         <Input label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <FormError message={error} />
         <Button type="submit" loading={busy} className="w-full">Send code</Button>
       </form>
       <p className="mt-4 text-center text-muted">
