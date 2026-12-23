@@ -3,8 +3,8 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import useAuth from "../hooks/useAuth.js";
 import Button from "../components/common/Button.jsx";
-import { Input } from "../components/common/Field.jsx";
 import * as authApi from "../api/auth.api.js";
+import { Input, PasswordInput, FormError } from '../components/common/Field.jsx';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -43,53 +43,19 @@ export default function Login() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-3xl font-bold">Log in</h1>
-      <div className="text-right">
-        <Link
-          to="/forgot-password"
-          className="text-sm font-semibold text-gold-deep"
-        >
-          Forgot password?
-        </Link>
-      </div>
-      <form
-        onSubmit={submit}
-        className="mt-6 space-y-4 rounded-lg border border-line bg-white p-6"
-      >
-        {error && (
-          <p
-            className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger"
-            role="alert"
-          >
-            {error}
-          </p>
-        )}
-        <Input
-          label="Email"
-          type="email"
-          required
-          autoComplete="email"
-          value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-        />
-        <Input
-          label="Password"
-          type="password"
-          required
-          autoComplete="current-password"
-          value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-        />
-        <Button type="submit" loading={busy} className="w-full">
-          Log in
-        </Button>
+        <div className="mx-auto max-w-md px-4 py-12">
+      <h1 className="mt-6 text-3xl font-bold">Log in</h1>
+      <form onSubmit={submit} className="mt-6 space-y-4 rounded-lg border border-line bg-white p-6">
+        <Input label="Email" type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <PasswordInput label="Password" required autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <FormError message={error} />
+        <Button type="submit" loading={busy} className="w-full">Log in</Button>
       </form>
-      <p className="mt-4 text-center text-muted">
-        No account yet?{" "}
-        <Link to="/register" className="font-semibold text-brand">
-          Sign up
-        </Link>
+      <p className="mt-4 text-center">
+        <Link to="/forgot-password" className="font-semibold text-gold-deep">Forgot password?</Link>
+      </p>
+      <p className="mt-2 text-center text-muted">
+        No account yet? <Link to="/register" className="font-semibold text-gold-deep">Sign up</Link>
       </p>
     </div>
   );
