@@ -7,24 +7,54 @@ import * as authApi from "../api/auth.api.js";
 import { Input, PasswordInput, FormError } from '../components/common/Field.jsx';
 
 export default function Login() {
-  const { user, login } = useAuth();
+  const { user, login, verifyTwoFactor } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || "/dashboard";
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [challenge, setChallenge] = useState(""); // filled when the admin must enter a code
+  const [otp, setOtp] = useState("");
 
   if (user) return <Navigate to={from} replace />;
+
+  const welcome = (u) => {
+    toast.success(`Welcome back, ${u.name.split(" ")[0]}`);
+    navigate(from, { replace: true });
+  };
+
+  const submitCode = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      welcome(await verifyTwoFactor({ challenge, otp }));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const back = () => {
+    setChallenge("");
+    setError("");
+  };
 
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
-      const u = await login(form);
-      toast.success(`Welcome back, ${u.name.split(" ")[0]}`);
-      navigate(from, { replace: true });
+      const result = await login(form);
+      if (result.twoFactorRequired) {
+        setChallenge(result.challenge);
+        setOtp("");
+        toast.success("Check your email for the code");
+        return;
+      }
+      welcome(result);
     } catch (err) {
       if (
         err.status === 403 &&
@@ -42,6 +72,21 @@ export default function Login() {
     }
   };
 
+  if (challenge) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-12">
+        <h1 className="mt-6 text-3xl font-bold">Admin verification</h1>
+        <p className="mt-2 text-muted">Enter the 6-digit code we sent to <b>{form.email}</b>. It lasts 5 minutes.</p>
+        <form onSubmit={submitCode} className="mt-6 space-y-4 rounded-lg border border-line bg-white p-6">
+          <Input label="Login code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} />
+          <FormError message={error} />
+          <Button type="submit" loading={busy} disabled={otp.length !== 6} className="w-full">Verify and log in</Button>
+          <Button type="button" variant="secondary" className="w-full" onClick={back}>Back to log in</Button>
+        </form>
+      </div>
+    );
+  }
+
   return (
         <div className="mx-auto max-w-md px-4 py-12">
       <h1 className="mt-6 text-3xl font-bold">Log in</h1>
@@ -52,10 +97,10 @@ export default function Login() {
         <Button type="submit" loading={busy} className="w-full">Log in</Button>
       </form>
       <p className="mt-4 text-center">
-        <Link to="/forgot-password" className="font-semibold text-gold-deep">Forgot password?</Link>
+        <Link to="/forgot-password" className="font-semibold text-gold-text">Forgot password?</Link>
       </p>
       <p className="mt-2 text-center text-muted">
-        No account yet? <Link to="/register" className="font-semibold text-gold-deep">Sign up</Link>
+        No account yet? <Link to="/register" className="font-semibold text-gold-text">Sign up</Link>
       </p>
     </div>
   );

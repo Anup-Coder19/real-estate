@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import UserModel from '../models/user.model.js';
 import ApiError from '../utils/apiError.util.js';
 import { issueOtp, verifyOtp } from './otp.service.js';
+import { endAllSessions } from './token.service.js';
 
 const SAFE_ROLES = ['seeker', 'landlord', 'agent']; // never trust 'admin' from the client
 export const normalizeEmail = (email) => String(email).trim().toLowerCase();
@@ -63,7 +64,8 @@ export const loginUser = async ({ email, password }) => {
 export const forgotPassword = async ({ email }) => {
   email = normalizeEmail(email);
   const user = await UserModel.findOne({ email });
-  if (!user || !user.isActive) return; // identical response either way
+  // the admin password lives in .env, so it cannot be reset by email
+  if (!user || !user.isActive || user.role === 'admin') return; // identical response either way
   try {
     await issueOtp({ email, purpose: 'reset', name: user.name });
   } catch (err) {
@@ -77,8 +79,9 @@ export const resetPassword = async ({ email, otp, newPassword }) => {
   await verifyOtp({ email, purpose: 'reset', code: otp });
 
   const user = await UserModel.findOne({ email });
-  if (!user) throw new ApiError(400, 'This code has expired. Please request a new one.');
+  if (!user || user.role === 'admin') throw new ApiError(400, 'This code has expired. Please request a new one.');
   user.password = await bcrypt.hash(newPassword, 10);
   user.isAccountVerified = true; // they proved they own the mailbox
   await user.save();
+  await endAllSessions(user._id); // log out every device
 };

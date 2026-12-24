@@ -37,6 +37,7 @@ export const sendMail = async ({ to, subject, html, text }) => {
 };
 
 const TITLES = {
+  admin2fa: { subject: 'Your Basobas Nepal admin login code', intro: 'Use this code to finish logging in as admin.' },
   signup: { subject: 'Verify your Basobas Nepal account', intro: 'Use this code to finish creating your account.' },
   reset: { subject: 'Reset your Basobas Nepal password', intro: 'Use this code to choose a new password.' },
 };

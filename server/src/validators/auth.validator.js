@@ -38,3 +38,4 @@ export const resetPasswordValidator = [
     otpField,
     body('newPassword').isLength({ min: 8, max: 72 }).withMessage('Password must be 8-72 characters long'),
 ];
+export const twoFactorValidator = [body('challenge').notEmpty().withMessage('Please log in again'), otpField];

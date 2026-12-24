@@ -9,7 +9,15 @@ const required = (key, fallback) => {
   return value;
 };
 
+const adminPassword = required('ADMIN_PASSWORD');
+if (adminPassword.length < 8) throw new Error('ADMIN_PASSWORD must be at least 8 characters');
+
 export const envConfig = {
+    ADMIN: {
+        name: process.env.ADMIN_NAME || 'Admin',
+        email: required('ADMIN_EMAIL'),
+        password: adminPassword,
+    },
     PORT: Number(process.env.PORT) || 4000,
     JWT_SECRET: required('JWT_SECRET'),
     MONGODB_URI: isTest ? required('MONGODB_URI_TEST', process.env.MONGODB_URI) : required('MONGODB_URI'),
