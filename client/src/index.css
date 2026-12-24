@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/* Design tokens. Change these and the whole site follows.
+   Palette: deep teal (trust, water), marigold (the colour of Nepali festival garlands) used ONLY for price & key actions. */
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+
+ --color-ink: #333333;          /* Charcoal: headings/text */
+--color-muted: #6b665c;        /* secondary text (my addition, not in your palette) */
+--color-paper: #faf8f2;        /* Warm Ivory: page background */
+--color-line: #e8e2d5;         /* Soft Beige: borders/sections */
+--color-brand: #111111;        /* Luxury Black: navbar/hero */
+--color-brand-dark: #000000;
+--color-brand-soft: #e8e2d5;
+--color-marigold: #d4a63c;     /* Royal Gold: buttons/highlights */
+--color-marigold-soft: #f6ebcb;
+--color-gold-text: #8a6a14;  
+--color-danger: #dc2626;
+--color-danger-soft: #fef2f2;  /* dark gold for TEXT on light backgrounds (my addition) */
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.015em; line-height: 1.15; }
+
+:focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 2px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
