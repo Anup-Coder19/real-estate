@@ -100,7 +100,7 @@ export default function Home() {
           height="874"
           className="h-auto w-full object-cover object-top sm:h-auto"
         />
-        <div className="relative -mt-16 px-4 pb-28 text-center lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:pb-24">
+        <div className="relative -mt-16 px-4 pb-28 text-center xl:absolute xl:inset-x-0 xl:bottom-0 xl:mt-0 xl:pb-24">
           <h1
             className="mx-auto max-w-4xl text-4xl font-bold sm:text-5xl"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
