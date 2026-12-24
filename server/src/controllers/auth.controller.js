@@ -2,15 +2,25 @@ import * as authService from '../services/auth.services.js';
 import { validationResult } from 'express-validator';
 import jwt from 'jsonwebtoken';
 import { envConfig } from '../config/env.config.js';
+import User from '../models/user.model.js';
+import { issueOtp, verifyOtp } from '../services/otp.service.js';
+import { signAccessToken, startSession, rotateSession, endSession } from '../services/token.service.js';
 import asyncHandler from '../utils/asyncHandler.util.js';
 import ApiError from '../utils/apiError.util.js';
 import { sendSuccess, sendCreated } from '../utils/apiResponse.util.js';
 
-const signToken = (u) => jwt.sign({ id: u._id, role: u.role }, envConfig.JWT_SECRET, { expiresIn: '7d' });
+// A separate secret, so the 2FA challenge can never be used as a login token
+const CHALLENGE_SECRET = `${envConfig.JWT_SECRET}:2fa`;
 const publicUser = (u) => ({ id: u._id, _id: u._id, name: u.name, email: u.email, phone: u.phone, role: u.role, isAccountVerified: u.isAccountVerified });
 const checkValidation = (req) => {
   const e = validationResult(req);
   if (!e.isEmpty()) throw new ApiError(400, 'Validation failed', e.array().map((x) => ({ field: x.path, message: x.msg })));
+};
+
+// Logs the user in: refresh token goes in a cookie, access token in the response
+const sendLogin = async (res, user, message) => {
+  await startSession(res, user);
+  sendSuccess(res, { message, data: { token: signAccessToken(user), user: publicUser(user) } });
 };
 
 export const register = asyncHandler(async (req, res) => {
@@ -26,7 +36,7 @@ export const register = asyncHandler(async (req, res) => {
 export const verifySignup = asyncHandler(async (req, res) => {
   checkValidation(req);
   const user = await authService.verifySignupOtp(req.body);
-  sendSuccess(res, { message: 'Email verified', data: { token: signToken(user), user: publicUser(user) } });
+  await sendLogin(res, user, 'Email verified');
 });
 
 export const resendSignupOtp = asyncHandler(async (req, res) => {
@@ -50,7 +60,43 @@ export const resetPassword = asyncHandler(async (req, res) => {
 export const login = asyncHandler(async (req, res) => {
   checkValidation(req);
   const user = await authService.loginUser(req.body);
-  sendSuccess(res, { message: 'Logged in', data: { token: signToken(user), user: publicUser(user) } });
+  if (user.role !== 'admin') return sendLogin(res, user, 'Logged in');
+
+  // Admin: the password alone is not enough, email a code every time
+  try {
+    await issueOtp({ email: user.email, purpose: 'admin2fa', name: user.name });
+  } catch (err) {
+    // a code was sent less than 60 seconds ago: that one still works
+    if (!err.message.startsWith('Please wait')) throw err;
+  }
+  const challenge = jwt.sign({ id: user._id }, CHALLENGE_SECRET, { expiresIn: '5m' });
+  sendSuccess(res, { message: 'We emailed you a 6-digit code', data: { twoFactorRequired: true, challenge } });
+});
+
+export const verifyTwoFactor = asyncHandler(async (req, res) => {
+  checkValidation(req);
+  const expired = new ApiError(400, 'Your login expired. Please enter your password again.');
+  let id;
+  try {
+    ({ id } = jwt.verify(req.body.challenge, CHALLENGE_SECRET));
+  } catch {
+    throw expired;
+  }
+  const user = await User.findById(id);
+  if (!user || !user.isActive || user.role !== 'admin') throw expired;
+
+  await verifyOtp({ email: user.email, purpose: 'admin2fa', code: req.body.otp });
+  await sendLogin(res, user, 'Logged in');
+});
+
+export const refresh = asyncHandler(async (req, res) => {
+  const user = await rotateSession(req, res);
+  sendSuccess(res, { data: { token: signAccessToken(user), user: publicUser(user) } });
+});
+
+export const logout = asyncHandler(async (req, res) => {
+  await endSession(req, res);
+  sendSuccess(res, { message: 'Logged out' });
 });
 
 export const me = (req, res) => sendSuccess(res, { data: { user: publicUser(req.user) } });

@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 const { Schema } = mongoose;
 
-export const OTP_PURPOSES = ['signup', 'reset'];
+export const OTP_PURPOSES = ['signup', 'reset', 'admin2fa'];
 
 const otpSchema = new Schema(
   {
