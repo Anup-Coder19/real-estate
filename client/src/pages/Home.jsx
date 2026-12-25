@@ -88,24 +88,31 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-brand text-white">
-        <div aria-hidden className="absolute -right-32 -top-40 size-120 rounded-full bg-marigold/20 blur-3xl" />
-        {/* mountain outline */}
-        <svg aria-hidden viewBox="0 0 1200 220" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-56 w-full text-marigold">
-          <path d="M0 190 L150 110 L250 160 L420 40 L540 140 L650 90 L760 170 L930 30 L1060 130 L1200 80 V220 H0 Z" fill="currentColor" opacity="0.08" />
-          <path d="M0 190 L150 110 L250 160 L420 40 L540 140 L650 90 L760 170 L930 30 L1060 130 L1200 80" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.45" />
-        </svg>
-        <div className="relative mx-auto max-w-6xl px-4 pb-32 pt-16 text-center sm:pt-24">
-          <p className="inline-flex items-center gap-2 rounded-full border border-marigold/40 px-4 py-1.5 text-sm font-semibold text-marigold">
+      <section
+        className="relative overflow-hidden text-white"
+        style={{
+          backgroundImage: `
+            linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)),
+            url('/basobas_banner1.png')
+          `,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
+      >
+        
+        
+        <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-end gap-8 px-4 py-20 text-center">
+          
+          <p className="relative -top-25 inline-flex items-center gap-2 rounded-full border border-marigold/40 px-4 py-1.5 text-sm font-semibold text-marigold">
             <MapPin className="size-4" aria-hidden /> Property in Nepal
           </p>
-                  <h1
-            className="mx-auto mt-6 max-w-3xl text-4xl font-bold sm:text-6xl"
+                  <h1 className="mx-auto mt-6 w-full max-w-none text-3xl font-bold sm:text-4xl md:text-5xl lg:text-6xl -translate-y-8"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
             Find a place you can <span className="whitespace-nowrap text-marigold">call home</span>
           </h1>
-          <ul className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm font-semibold text-white/85">
+          <ul className="mt-1 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm font-semibold text-white/85">
             {TRUST.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-2">
                 <Icon className="size-4 text-marigold" aria-hidden /> {text}
