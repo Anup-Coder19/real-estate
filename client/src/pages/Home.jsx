@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, CalendarDays, MapPin, MessageSquare, Search, ShieldCheck } from 'lucide-react';
+import banner from '../assets/banner.webp';
 import Button from '../components/common/Button.jsx';
 import { Input, Select } from '../components/common/Field.jsx';
 import ListingGrid from '../components/listing/ListingGrid.jsx';
@@ -10,6 +11,7 @@ import useFetch from '../hooks/useFetch.js';
 import * as searchApi from '../api/search.api.js';
 import { CATEGORIES, DISTRICTS, LISTING_TYPES } from '../utils/constants.js';
 import { formatPriceShort } from '../utils/format.js';
+import useAuth from '../hooks/useAuth.js';
 
 function HeroSearch() {
   const navigate = useNavigate();
@@ -83,36 +85,29 @@ function SectionTitle({ eyebrow, title }) {
 }
 
 export default function Home() {
+    const { user, canList, loading: authLoading } = useAuth();
+  const showOwnerBanner = !authLoading && (!user || canList);
   const { data, loading, error, reload } = useFetch(() => searchApi.search({ sort: 'newest', limit: 6 }), []);
 
   return (
     <>
-      {/* Hero */}
-      <section
-        className="relative overflow-hidden text-white"
-        style={{
-          backgroundImage: `
-            linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)),
-            url('/basobas_banner1.png')
-          `,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-        }}
-      >
-        
-        
-        <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-end gap-8 px-4 py-20 text-center">
-          
-          <p className="relative -top-25 inline-flex items-center gap-2 rounded-full border border-marigold/40 px-4 py-1.5 text-sm font-semibold text-marigold">
-            <MapPin className="size-4" aria-hidden /> Property in Nepal
-          </p>
-                  <h1 className="mx-auto mt-6 w-full max-w-none text-3xl font-bold sm:text-4xl md:text-5xl lg:text-6xl -translate-y-8"
+      {/* Hero: headline sits in the black lower part of the banner */}
+      <section className="relative bg-black text-white">
+        <img
+          src={banner}
+          alt="Golden Himalayan mountains above the clouds, with temples and a stupa"
+          width="2172"
+          height="874"
+          className="h-auto w-full object-cover object-top sm:h-auto"
+        />
+        <div className="relative -mt-16 px-4 pb-28 text-center lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:pb-24">
+          <h1
+            className="mx-auto max-w-4xl text-4xl font-bold sm:text-5xl"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
             Find a place you can <span className="whitespace-nowrap text-marigold">call home</span>
           </h1>
-          <ul className="mt-1 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm font-semibold text-white/85">
+          <ul className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm font-semibold text-white/85">
             {TRUST.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-2">
                 <Icon className="size-4 text-marigold" aria-hidden /> {text}
@@ -196,16 +191,18 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Call to action for owners */}
-      <section className="mx-auto max-w-6xl px-4 pt-20">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand p-8 text-white sm:p-12 md:flex-row md:items-center">
-          <div>
-            <h2 className="text-2xl font-bold sm:text-3xl">Have a property to rent or sell?</h2>
-            <p className="mt-2 max-w-lg text-white/75">Post it with photos and details. It goes live after our admin checks it.</p>
+            {/* Call to action for owners: hidden from seekers */}
+      {showOwnerBanner && (
+        <section className="mx-auto max-w-6xl px-4 pt-20">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand p-8 text-white sm:p-12 md:flex-row md:items-center">
+            <div>
+              <h2 className="text-2xl font-bold sm:text-3xl">Have a property to rent or sell?</h2>
+              <p className="mt-2 max-w-lg text-white/75">Post it with photos and details. It goes live after our admin checks it.</p>
+            </div>
+            <Button to={user ? '/dashboard/listings/new' : '/register'} size="lg">List your property</Button>
           </div>
-          <Button to="/register" size="lg">List your property</Button>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }
